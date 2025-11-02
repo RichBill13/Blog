@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import PostList from "./components/PostList";
 import PostForm from "./components/PostForm";
 
@@ -13,10 +13,27 @@ export interface Post {
 /*  on cree des donnees initiales  qui seront utilisees pour
 initialiser notre app avant que le user n'ajoute lui ensuite */
 
-const initialPosts: Post[] = [
-  {id: 1, title: "Ma premiere Aventure React", content: "..."},
-  {id: 2, title: "L'importance de TypeScript", content: "..."},
-];
+const getInitialPosts = (): Post[] => {
+  const storedPosts = localStorage.getItem("blocPosts");
+  //si des donnees existent (storedPosts n'est pas null)
+  if (storedPosts) {
+    try {
+      //on convertit (parse) la chaine JSON en objet javascript(tableau post)
+      return JSON.parse(storedPosts);
+    } catch (error) {
+      //en cas d'erreur  (donnees corrompues) on retourne l'etat par defaut
+      console.log("erreur lors du parsing du localstorage:", e);
+    }
+  }
+  return [
+    {
+      id: 1, title: "Ma premiere aventure React", content: "J'apprend l'utilisation des props"
+    },
+    {
+      id: 2, title: "TypeScript et moi", content: "Decouverte de TypeScript pour des apps plus robustes"
+    },
+  ];
+};
 
 //BlogApp c'est la fonction principale de notre application qui gere le rendu de notre application
 const BlogApp: React.FC = () => {
@@ -26,7 +43,14 @@ const BlogApp: React.FC = () => {
   - la valeur actuelle de l'etat [posts]
   - une fonction pour mettre a jour cette valeur [setPosts]
   -(initialPosts) est la valeur de depart au chargement de l'app */
-  const [posts, setPosts] = useState<Post[]>(initialPosts);
+  const [posts, setPosts] = useState<Post[]>(getInitialPosts);
+  //sauvegarde des posts dans le localstorage a chaque changement de posts
+  useEffect(() => {
+    //conversion du tableau d'objets javascript en chaine JSON  pour le stockage
+    const postsJSON = JSON.stringify(posts);
+    //on stocke la chaine JSON dans le localstorage sous la cle "blogPosts"
+    localStorage.setItem("blocPosts", postsJSON);
+  }, [posts]);
   const handleAddPost = (title: string, content: string) => {
     const newId = posts.length > 0 ? Math.max(...posts.map(p => p.id)) + 1 : 1;
     const newPost: Post = { id: newId, title, content };
